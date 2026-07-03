@@ -56,14 +56,31 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("btn-request-unlock").addEventListener("click", _requestUnlock);
   document.getElementById("btn-add-row").addEventListener("click", () => {
     const tbody = document.getElementById("measurement-tbody");
-    _appendRow(tbody.querySelectorAll("tr").length + 1, null, activityState.isLocked);
-    if (activityState.activity <= 2 && activityState.graph) {
+    _appendRow(tbody.querySelectorAll("tr").length + 1, {}, activityState.isLocked);
+    if (activityState.graph) {
       activityState.graph.update(_graphLines(), { axisLabels: _axisLabels() });
     }
-    _scheduleSave();
   });
 
   document.getElementById("btn-logout").addEventListener("click", submitLogout);
+
+  // Join a partner
+  document.getElementById("btn-join-partner").addEventListener("click", () => openJoinModal("all"));
+  document.getElementById("btn-join-in-activity").addEventListener("click", () => openJoinModal(activityState.activity));
+  document.getElementById("btn-join-modal-cancel").addEventListener("click", closeJoinModal);
+  document.getElementById("btn-join-modal-submit").addEventListener("click", submitJoinModal);
+  document.getElementById("input-join-code").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") submitJoinModal();
+  });
+  document.getElementById("modal-join").addEventListener("click", (e) => {
+    if (e.target === e.currentTarget) closeJoinModal();
+  });
+  document.getElementById("btn-join-confirm-cancel").addEventListener("click", cancelJoinConfirm);
+  document.getElementById("btn-join-confirm-discard").addEventListener("click", () => resolveJoinConfirm("discard"));
+  document.getElementById("btn-join-confirm-append").addEventListener("click", () => resolveJoinConfirm("append"));
+  document.getElementById("modal-join-confirm").addEventListener("click", (e) => {
+    if (e.target === e.currentTarget) cancelJoinConfirm();
+  });
 
   // Resize the graph canvas on viewport changes, but only while its view is visible —
   // resizing while hidden would read a container width of 0.

@@ -1,6 +1,6 @@
 # Roadmap — Dice Applet
 
-Last updated: 2026-06-16
+Last updated: 2026-07-03 (M4.1 complete)
 Status key: ⬜ not started · 🔵 in progress · ✅ done
 
 ---
@@ -116,26 +116,35 @@ Goal: Interactive decay graphs for all four activities.
 
 ---
 
-## Milestone 4.1 — Shared Activity Workspace (Activities 3 & 4) ⬜
+## Milestone 4.1 — Shared Activity Workspace ✅ COMPLETE (2026-07-03)
 
-Goal: Replace the current per-student-isolated dataset for paired activities with a
-real shared workspace, so both students see and can edit all the paired data — and so
-the M4 dual-line graph can eventually show real data instead of mock data for
-Activities 3 & 4.
+**Detailed plan:** `docs/claude/milestone_4_1_plan.md`
+**Changelog:** `docs/changelog/v0.5.0.md`
 
-- [ ] One student creates a shared workspace for Activity 3 or 4; partner joins using
-  the first student's personal code, linking both students to the same dataset
-- [ ] Both students can toggle between "Player 1" / "Player 2" at any time; toggling
-  changes displayed instructions and highlights the column they're currently recording
-  — both continue to see all data (both columns) regardless of current role
-- [ ] Backend: replace the `UniqueConstraint(student_id, activity)` model for activities
-  3 & 4 with a sharing mechanism (join table or workspace concept); new "join by
-  personal code" endpoint; authorization updated so both linked students can read/write
-  the same StudentDataset row
-- [ ] Layout changes to the activity view to accommodate both columns + role toggle
+Goal: Replace the per-student-isolated dataset with a real shared workspace joinable by
+personal code — for **any** activity (1–4, not just the paired 3 & 4), by up to 3 students —
+so the M4 dual-line graph shows real data instead of `graph-mock-data.js` for Activities 3 & 4.
 
-**Exit criteria:** Two students in different browser tabs can both see and edit the same
-Activity 3 (or 4) dataset after one joins the other's workspace via personal code.
+- [x] DB: new `dataset_participants` join table (replaces the implicit one-row-per-student
+  model); `StudentDataset` keeps its creator `student_id` but access is resolved through
+  participants, capped at `MAX_ACTIVITY_PARTICIPANTS = 3`
+- [x] `POST /student/activities/{activity}/join` — join any activity's shared dataset by
+  another student's personal code, from three entry points: student home ("Samenwerken"
+  bulk join across all 4 activities), a per-tile 🔗 icon (single activity), or from inside
+  an open activity
+- [x] Joining with existing data prompts a confirmation (`requires_confirmation` +
+  row counts) instead of silently discarding — student picks "discard" or "keep
+  non-conflicting rows" (`mode=append` merges only cells that don't already exist in the
+  target dataset)
+- [x] Both students can toggle between "Player 1" / "Player 2" at any time for paired
+  activities; toggling only changes displayed instructions + column highlight — both
+  columns stay editable by any participant regardless of current role
+- [x] Dual-column table + real (non-mock) dual-line graph for Activities 3 & 4, built from
+  the live table state the same way Activities 1 & 2 already worked
+
+**Exit criteria met:** Two (or three) students in different browser tabs can join the same
+activity's workspace via personal code and see/edit the same shared data; a 4th join is
+rejected; the paired-activity graph now reflects real data.
 
 ---
 
@@ -204,3 +213,14 @@ Goal: App runs on the production server at the correct URL.
 - [ ] Verify graph touch/drag crosshair behavior and canvas resize/hide-then-show
   cycle on a real or touch-emulated device — M4's automated verification only
   exercised mouse events on a fixed viewport (see `docs/claude/milestone_4_plan.md`)
+- [ ] Smooth the decay curve — currently drawn as straight line segments point-to-point;
+  investigate a moving average, spline interpolation (e.g. Catmull-Rom via p5.js `curveVertex`),
+  or similar noise-reduction so the line reads as a smoother decay curve. Raised after
+  M4 manual testing (2026-07-03). Hover/crosshair should eventually read coordinates off
+  the smoothed line itself (not snap to the nearest real data point), sampled at a finer
+  resolution than one roll per point — e.g. quarter-roll (0.25) steps along x — so the
+  readout moves smoothly under the cursor.
+- [ ] Teacher-configurable max participants per shared activity workspace — currently a
+  fixed constant (`MAX_ACTIVITY_PARTICIPANTS = 3` in `services/student_data.py`), added in
+  M4.1. Would need a per-classroom or per-school setting and a check against it instead of
+  the hardcoded value.

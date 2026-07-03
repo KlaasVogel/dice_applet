@@ -426,6 +426,7 @@ select:focus {
 }
 
 .activity-tile {
+  width: 100%;
   background: var(--color-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
@@ -517,8 +518,16 @@ select:focus {
   color: var(--color-text);
 }
 
+.role-toggle {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin-bottom: 0.75rem;
+}
+
 .role-prompt {
   font-weight: 500;
+  font-size: 0.875rem;
 }
 
 .role-buttons {
@@ -529,6 +538,57 @@ select:focus {
 .role-buttons .btn-secondary {
   flex: 1;
   width: auto;
+}
+
+.role-btn.active {
+  background: var(--color-primary);
+  color: white;
+}
+
+.participants-line {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  color: var(--color-primary);
+  cursor: pointer;
+  font-size: 0.8125rem;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.btn-link:hover { color: var(--color-primary-hover); }
+
+.activity-tile-wrapper {
+  position: relative;
+}
+
+.tile-join-btn {
+  position: absolute;
+  bottom: 0.5rem;
+  right: 0.5rem;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  cursor: pointer;
+  font-size: 0.75rem;
+  line-height: 1;
+  padding: 0.25rem 0.375rem;
+  color: var(--color-text-muted);
+  transition: background 0.15s, color 0.15s;
+}
+
+.tile-join-btn:hover {
+  background: var(--color-border);
+  color: var(--color-text);
+}
+
+#col-header-p1.role-highlight,
+#col-header-p2.role-highlight {
+  color: var(--color-primary);
 }
 
 /* ── Lock banner ── */

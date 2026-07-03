@@ -111,6 +111,22 @@ class StudentDataset(Base):
 
     student: Mapped["Student"] = relationship(back_populates="datasets")
     measurements: Mapped[list["Measurement"]] = relationship(back_populates="dataset")
+    participants: Mapped[list["DatasetParticipant"]] = relationship(back_populates="dataset")
+
+
+class DatasetParticipant(Base):
+    """Links a student to a shared StudentDataset (capped per activity, see MAX_ACTIVITY_PARTICIPANTS)."""
+
+    __tablename__ = "dataset_participants"
+    __table_args__ = (UniqueConstraint("dataset_id", "student_id", name="uq_dataset_participant"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    dataset_id: Mapped[int] = mapped_column(ForeignKey("student_datasets.id"))
+    student_id: Mapped[int] = mapped_column(ForeignKey("students.id"))
+    joined_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+    dataset: Mapped["StudentDataset"] = relationship(back_populates="participants")
+    student: Mapped["Student"] = relationship()
 
 
 class Measurement(Base):

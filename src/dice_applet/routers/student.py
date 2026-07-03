@@ -63,6 +63,7 @@ async def join(
     known_student = next((s for s in existing_students if client_ip and s.ip_address == client_ip), None)
 
     return StudentJoinResponse(
+        student_id=student.id,
         animal_name=animal_name,
         personal_code=personal_code,
         classroom_id=classroom_id,
@@ -89,6 +90,7 @@ async def reconnect(
     response.set_cookie(key=STUDENT_COOKIE_NAME, value=create_student_token(student.id), **_COOKIE_SETTINGS)
 
     return StudentReconnectResponse(
+        student_id=student.id,
         animal_name=student.animal_name,
         personal_code=student.personal_code,
         classroom_id=student.classroom_id,

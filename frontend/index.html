@@ -55,6 +55,7 @@
 
       <div id="activity-tiles" class="tiles-grid"></div>
 
+      <button id="btn-join-partner" class="btn-secondary" data-i18n="btn_join_partner">Samenwerken</button>
       <button id="btn-leave" class="btn-secondary" data-i18n="leave">Verlaten</button>
     </section>
 
@@ -65,19 +66,19 @@
         <h2 id="activity-title"></h2>
       </div>
 
-      <!-- Role selector: shown for activities 3 & 4 before player selects -->
-      <div id="role-selector" class="card hidden">
-        <p class="role-prompt" data-i18n="choose_role">Wat is jouw rol?</p>
-        <div class="role-buttons">
-          <button id="btn-role-1" class="btn-secondary" data-i18n="role_player1">Ik ben Speler 1</button>
-          <button id="btn-role-2" class="btn-secondary" data-i18n="role_player2">Ik ben Speler 2</button>
-        </div>
-      </div>
-
-      <!-- Activity content: shown after role selection (or immediately for acts 1 & 2) -->
+      <!-- Activity content: shown immediately; role toggle only appears for paired activities (3 & 4) -->
       <div id="activity-content" class="hidden">
         <div class="card">
+          <div id="role-toggle" class="role-toggle hidden">
+            <span class="role-prompt" data-i18n="choose_role">Wat is jouw rol?</span>
+            <div class="role-buttons">
+              <button id="btn-role-1" class="btn-secondary role-btn" data-i18n="role_player1">Ik ben Speler 1</button>
+              <button id="btn-role-2" class="btn-secondary role-btn" data-i18n="role_player2">Ik ben Speler 2</button>
+            </div>
+          </div>
           <p id="activity-description"></p>
+          <p id="activity-participants" class="participants-line hidden"></p>
+          <button id="btn-join-in-activity" class="btn-link" data-i18n="btn_join_partner_here">Samenwerken met deze activiteit</button>
         </div>
 
         <div id="lock-banner" class="lock-banner hidden">
@@ -99,7 +100,8 @@
               <thead>
                 <tr>
                   <th data-i18n="col_roll"></th>
-                  <th data-i18n="col_dice"></th>
+                  <th id="col-header-p1" data-i18n="col_dice"></th>
+                  <th id="col-header-p2" class="hidden" data-i18n="col_player2"></th>
                 </tr>
               </thead>
               <tbody id="measurement-tbody"></tbody>
@@ -197,11 +199,38 @@
     </div>
   </div>
 
+  <!-- Join-a-partner modal (personal code entry) -->
+  <div id="modal-join" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="join-modal-title">
+    <div class="modal-content">
+      <h2 id="join-modal-title" data-i18n="join_modal_title">Samenwerken</h2>
+      <p data-i18n="join_modal_desc"></p>
+      <label for="input-join-code" data-i18n="label_personal_code">Persoonlijke code</label>
+      <input id="input-join-code" type="text" maxlength="12" autocomplete="off">
+      <p id="join-modal-error" class="error hidden"></p>
+      <div class="modal-actions">
+        <button id="btn-join-modal-cancel" class="btn-secondary" data-i18n="btn_cancel">Annuleren</button>
+        <button id="btn-join-modal-submit" class="btn-primary" data-i18n="btn_join_confirm">Meedoen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Join confirmation modal (shown when the requester already has data for this activity) -->
+  <div id="modal-join-confirm" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="join-confirm-title">
+    <div class="modal-content">
+      <h2 id="join-confirm-title" data-i18n="join_confirm_title">Let op</h2>
+      <p id="join-confirm-text"></p>
+      <div class="modal-actions">
+        <button id="btn-join-confirm-cancel" class="btn-secondary" data-i18n="btn_cancel">Annuleren</button>
+        <button id="btn-join-confirm-discard" class="btn-secondary" data-i18n="btn_join_discard">Wis mijn gegevens</button>
+        <button id="btn-join-confirm-append" class="btn-primary" data-i18n="btn_join_append">Combineer gegevens</button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/router.js"></script>
-  <script src="js/graph-mock-data.js"></script>
   <script src="js/graph.js"></script>
   <script src="js/student.js"></script>
   <script src="js/teacher.js"></script>
