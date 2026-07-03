@@ -1,7 +1,7 @@
 # Milestone 4.1 Plan — Shared Activity Workspace (join by personal code)
 
 Created: 2026-07-03
-Status: complete — see `docs/changelog/v0.5.0.md`
+Status: complete — see `docs/changelog/v0.4.1.md`
 
 ---
 
@@ -166,7 +166,7 @@ activities 1 & 2 as well as 3 & 4. Full suite: **30/30 passing** (was 21/21 befo
 milestone).
 
 Manual verification via Playwright across two and three browser contexts (see
-`docs/changelog/v0.5.0.md` for the full account): joined a bootstrapped test classroom,
+`docs/changelog/v0.4.1.md` for the full account): joined a bootstrapped test classroom,
 linked students into a shared Activity 3 workspace via the per-tile icon, typed into both
 columns from each side and confirmed the graph and table reflected the same data on reload;
 separately exercised the discard/append confirmation dialog with real conflicting rows.
@@ -177,5 +177,5 @@ separately exercised the discard/append confirmation dialog with real conflictin
 
 - `ROADMAP.md`: Milestone 4.1 marked ✅ COMPLETE (2026-07-03), bullets rewritten to match the
   broader scope actually built; new backlog item for a teacher-configurable participant cap.
-- `docs/changelog/v0.5.0.md` — full Added/Notes/How-to-verify writeup.
+- `docs/changelog/v0.4.1.md` — full Added/Notes/How-to-verify writeup.
 - This plan file, updated from "planning" to "complete" after implementation.

@@ -119,7 +119,7 @@ Goal: Interactive decay graphs for all four activities.
 ## Milestone 4.1 — Shared Activity Workspace ✅ COMPLETE (2026-07-03)
 
 **Detailed plan:** `docs/claude/milestone_4_1_plan.md`
-**Changelog:** `docs/changelog/v0.5.0.md`
+**Changelog:** `docs/changelog/v0.4.1.md`
 
 Goal: Replace the per-student-isolated dataset with a real shared workspace joinable by
 personal code — for **any** activity (1–4, not just the paired 3 & 4), by up to 3 students —
