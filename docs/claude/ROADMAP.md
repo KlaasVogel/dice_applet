@@ -1,6 +1,6 @@
 # Roadmap — Dice Applet
 
-Last updated: 2026-06-16
+Last updated: 2026-07-03 (M4.1 complete)
 Status key: ⬜ not started · 🔵 in progress · ✅ done
 
 ---
@@ -95,20 +95,56 @@ Goal: A student can join a classroom, see their identity, and enter measurements
 
 ---
 
-## Milestone 4 — Graphs (p5.js) ⬜
+## Milestone 4 — Graphs (p5.js) ✅ COMPLETE (2026-07-02)
 
 Goal: Interactive decay graphs for all four activities.
 
-- [ ] p5.js sketch base: axis labels (NL/EN), grid, margins
-- [ ] Single-line graph: dots + smooth curve (Activities 1 & 2)
-- [ ] Dual-line graph: two datasets, two colours (Activities 3 & 4)
-- [ ] Hover interaction:
+- [x] p5.js sketch base: axis labels (NL/EN), grid, margins
+- [x] Single-line graph: dots + smooth curve (Activities 1 & 2)
+- [x] Dual-line graph: two datasets, two colours (Activities 3 & 4)
+- [x] Hover interaction:
   - Thin red vertical + horizontal crosshair lines
   - Coordinate tooltip near crossing
   - Second crosshair for dual-line graph
-- [ ] Graph updates live as table data changes
+- [x] Graph updates live as table data changes — Activities 1 & 2 only (single-student,
+  reads the on-screen table). Activities 3 & 4 use mock data until Milestone 4.1 gives
+  a real source for both players' data.
 
-**Exit criteria:** Graph renders correctly from mock data for all four activity types with working hover.
+**Exit criteria:** Graph renders correctly from mock data for all four activity types with working hover. ✅ Verified in a real browser (Playwright); see `docs/changelog/v0.4.0.md`.
+
+**Detailed plan:** `docs/claude/milestone_4_plan.md`
+
+---
+
+## Milestone 4.1 — Shared Activity Workspace ✅ COMPLETE (2026-07-03)
+
+**Detailed plan:** `docs/claude/milestone_4_1_plan.md`
+**Changelog:** `docs/changelog/v0.4.1.md`
+
+Goal: Replace the per-student-isolated dataset with a real shared workspace joinable by
+personal code — for **any** activity (1–4, not just the paired 3 & 4), by up to 3 students —
+so the M4 dual-line graph shows real data instead of `graph-mock-data.js` for Activities 3 & 4.
+
+- [x] DB: new `dataset_participants` join table (replaces the implicit one-row-per-student
+  model); `StudentDataset` keeps its creator `student_id` but access is resolved through
+  participants, capped at `MAX_ACTIVITY_PARTICIPANTS = 3`
+- [x] `POST /student/activities/{activity}/join` — join any activity's shared dataset by
+  another student's personal code, from three entry points: student home ("Samenwerken"
+  bulk join across all 4 activities), a per-tile 🔗 icon (single activity), or from inside
+  an open activity
+- [x] Joining with existing data prompts a confirmation (`requires_confirmation` +
+  row counts) instead of silently discarding — student picks "discard" or "keep
+  non-conflicting rows" (`mode=append` merges only cells that don't already exist in the
+  target dataset)
+- [x] Both students can toggle between "Player 1" / "Player 2" at any time for paired
+  activities; toggling only changes displayed instructions + column highlight — both
+  columns stay editable by any participant regardless of current role
+- [x] Dual-column table + real (non-mock) dual-line graph for Activities 3 & 4, built from
+  the live table state the same way Activities 1 & 2 already worked
+
+**Exit criteria met:** Two (or three) students in different browser tabs can join the same
+activity's workspace via personal code and see/edit the same shared data; a 4th join is
+rejected; the paired-activity graph now reflects real data.
 
 ---
 
@@ -169,3 +205,22 @@ Goal: App runs on the production server at the correct URL.
 - [ ] Smoke-test the new `docker-compose.yml` (API + MySQL) end-to-end — `docker compose up -d --build`,
   run migrations, verify `/health` and a full teacher/student flow; written but not yet run since no
   Docker daemon was available when it was added
+- [ ] Fix `#activity-title` not re-translating on language toggle — it's set via
+  `textContent` in `student.js`'s `openActivity()`/`_loadAndRenderActivity()` rather
+  than a `data-i18n` attribute, so switching NL/EN while an activity view is open
+  leaves the title stale until the next navigation. Found during M4 verification,
+  pre-existing since M3, out of scope for M4.
+- [ ] Verify graph touch/drag crosshair behavior and canvas resize/hide-then-show
+  cycle on a real or touch-emulated device — M4's automated verification only
+  exercised mouse events on a fixed viewport (see `docs/claude/milestone_4_plan.md`)
+- [ ] Smooth the decay curve — currently drawn as straight line segments point-to-point;
+  investigate a moving average, spline interpolation (e.g. Catmull-Rom via p5.js `curveVertex`),
+  or similar noise-reduction so the line reads as a smoother decay curve. Raised after
+  M4 manual testing (2026-07-03). Hover/crosshair should eventually read coordinates off
+  the smoothed line itself (not snap to the nearest real data point), sampled at a finer
+  resolution than one roll per point — e.g. quarter-roll (0.25) steps along x — so the
+  readout moves smoothly under the cursor.
+- [ ] Teacher-configurable max participants per shared activity workspace — currently a
+  fixed constant (`MAX_ACTIVITY_PARTICIPANTS = 3` in `services/student_data.py`), added in
+  M4.1. Would need a per-classroom or per-school setting and a check against it instead of
+  the hardcoded value.
